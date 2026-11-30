@@ -37,6 +37,15 @@ Two `/exec` URLs have been used so far. The second was read off a screenshot, so
 
 Station links: append `?station=1`, `?station=2`, … to the URL. For a check-out-only laptop, append `?station=3&mode=out`.
 
+### Final exam (new sheet: see `FINAL-EXAM-SETUP.md`)
+| Value | Value |
+|---|---|
+| Final spreadsheet URL | `TODO` |
+| Final Script ID | `TODO` |
+| Final web app URL (`/exec`) | `TODO` |
+
+The midterm values above stay as the archive. Don't reuse the midterm link for the final.
+
 ## 3. Files
 
 | File | What it is |
@@ -45,6 +54,7 @@ Station links: append `?station=1`, `?station=2`, … to the URL. For a check-ou
 | `apps-script/CheckIn.html` | The web page proctors use (file name **must** be `CheckIn`) |
 | `apps-script/appsscript.json` | Apps Script manifest. Placeholder; replace it with the live one via `clasp pull` |
 | `README.md` | The professor's full instructions (install, scanners, dry run, troubleshooting) |
+| `FINAL-EXAM-SETUP.md` | Step-by-step: new sheet + new Apps Script + new link for the final |
 | `SYNC-WITH-GOOGLE.md` | How to keep this repo and the live Apps Script project in sync |
 | `CLAUDE.md` | Rules for Claude Code sessions working on this folder |
 | `PROMPT-FOR-NEW-CLAUDE.md` | Copy-paste prompt to start a new Claude Code session |
@@ -73,3 +83,20 @@ The kit records a **Check-out Time** rather than 1/0. For a 0/1 flag, put this i
 ={"Checked Out (1/0)"; ARRAYFORMULA(IF(B2:B="","",IF(M2:M="",0,1)))}
 ```
 The script ignores this column.
+
+## 7. Changes to the professor's code
+
+**Nov 30, 2026: `CheckIn.html` only. Code.gs is unchanged.**
+- **Find by name, then clicking a student sometimes did nothing.** The page picked the student on mouse *release*. A newer search reply often rebuilds the list while the mouse button is held down. When that happens, the browser drops the click and the student never reaches the top of the page.
+  - Fix: pick the student on mouse *press*.
+  - Search replies that arrive after a pick are now ignored.
+- **A name typed into the main scan box** used to be treated as an ID ("not on roster"). In check-out mode it was even recorded as an unknown student. Now it opens Find by name with that text and searches immediately.
+- **Check-out:** after finding a student by SID or name, a new **"Check out with AS-…"** button checks them out without scanning the QR.
+- The hint text under the scan box now mentions typing a name.
+
+Tested in Chromium against the real Code.gs (Google services mocked). All 12 cases pass:
+- typed name, typed SID, Enter, and clicking the tag text;
+- accents (jose → José);
+- clicking while a search reloads;
+- the scanner ID → QR flow;
+- check-out by name, SID and sheet number.

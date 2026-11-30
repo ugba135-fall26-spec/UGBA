@@ -171,10 +171,11 @@
     <button id="stillBtn" class="btn out-only">Who's still in?</button>
     <button id="cancelBtn" class="btn">Cancel (Esc)</button>
   </div>
-  <div class="hint in-only">No ID card? Type the student's SID and press Enter, or use <b>Find by name</b>,
-    and check identity another way (for example a driver's license).</div>
+  <div class="hint in-only">No ID card? Type the student's SID or part of their name and press Enter
+    (or use <b>Find by name</b>), and check identity another way (for example a driver's license).</div>
   <div class="hint out-only">QR code won't scan? Type the number printed next to it (for example 137) and press Enter.
-    To make sure a sheet belongs to the student handing it in, scan their ID card first.</div>
+    To make sure a sheet belongs to the student handing it in, scan their ID card first
+    (or type their SID or part of their name).</div>
 
   <section id="search" class="search" hidden>
     <div class="search-row">
@@ -578,6 +579,10 @@
   function handle(v, scanned) {
     var sh = parseSheet(v);
     var looksLikeId = /^[A-D]?\d{6,14}[A-D]?$/i.test(v.replace(/[\s-]/g, ''));
+    if (!sh && !scanned && !looksLikeId && /[A-Za-z\u00C0-\u024F]{2,}/.test(v) && !/\d{4,}/.test(v)) {
+      openSearch(v);   // a typed name: look it up by name instead of as an ID
+      return;
+    }
     if (!sh && S.cfg.acceptAnySheetCode && !looksLikeId &&
         (S.mode === 'out' || (S.student && S.student.state === 'ok'))) {
       sh = { key: v.trim().toUpperCase(), label: v.trim().toUpperCase(), raw: v.trim() };
@@ -880,7 +885,14 @@
     st.state = 'ok';
     if (S.sheet) { doCheckOut(); return; }
     beep('tick');
-    banner('info', st.name + ' has ' + ex.sheet, 'Scan the answer sheet they are turning in.');
+    banner('info', st.name + ' has ' + ex.sheet, 'Scan the answer sheet they are turning in.', [
+      { label: 'Check out with ' + ex.sheet + ' (no QR scan)', fn: function () {
+          if (S.student !== st) return;
+          S.sheet = parseSheet(ex.sheet) || { key: ex.sheet.toUpperCase(), label: ex.sheet, raw: ex.sheet };
+          doCheckOut();
+          focusScan();
+        } },
+      { label: 'Cancel', fn: cancelAll }]);
     renderCards();
   }
 
@@ -1078,14 +1090,18 @@
 
   // ------------------------------------------------------------ name search
   var searchTimer = null, searchSeq = 0;
-  function openSearch() {
+  function openSearch(prefill) {
+    clearTimeout(searchTimer);
     $('search').hidden = false;
-    $('q').value = '';
+    $('q').value = typeof prefill === 'string' ? prefill : '';
     $('results').textContent = '';
     $('searchMsg').textContent = 'Type at least 2 letters.';
     $('q').focus();
+    if ($('q').value) runSearch();
   }
   function closeSearch(silent) {
+    clearTimeout(searchTimer);
+    searchSeq++;   // ignore search replies that arrive after the panel closes
     $('search').hidden = true;
     if (!silent) focusScan();
   }
@@ -1117,7 +1133,14 @@
           tag2.textContent = 'not checked in';
           b.appendChild(tag2);
         }
-        b.addEventListener('click', function () { pick(s); });
+        // Pick on press, not on release: a newer search reply can rebuild this list between
+        // mouse-down and mouse-up, and then the browser never fires "click" on the button.
+        b.addEventListener('pointerdown', function (e) {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          pick(s);
+        });
+        b.addEventListener('click', function () { pick(s); });   // keyboard (Enter/Space)
         li.appendChild(b);
         ul.appendChild(li);
       });
@@ -1127,6 +1150,7 @@
     });
   }
   function pick(s) {
+    if ($('search').hidden) return;   // already picked (pointerdown and click both fire)
     closeSearch(true);
     var st = { key: s.key, id: s.id, name: s.name, raw: s.id, method: 'Name search', existing: s.existing };
     if (S.mode === 'out') foundStudentOut(st); else foundStudent(st);
