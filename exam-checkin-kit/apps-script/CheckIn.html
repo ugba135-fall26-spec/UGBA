@@ -120,6 +120,9 @@
           outline: none; font-family: inherit; background: #fff; box-shadow: var(--shadow); transition: border-color .2s, box-shadow .2s; }
   #scan:focus { border-color: var(--brand1); box-shadow: 0 0 0 6px rgba(125, 42, 232, .14), var(--shadow); }
   body.out #scan { border-color: #ffb3c8; }
+  .away-chip { display: none; background: #fff; color: var(--err); font-weight: 700; font-size: 14px; padding: 4px 12px; border-radius: 999px; }
+  body.unfocused .away-chip { display: block; }
+  body.unfocused #scan, body.unfocused #scan:focus { border-color: #d6d3df; box-shadow: var(--shadow); background: #f7f6fa; }
   body.out #scan:focus { border-color: var(--out1); box-shadow: 0 0 0 6px rgba(255, 92, 138, .15), var(--shadow); }
   .hint { color: var(--muted); font-size: 14px; margin-top: 8px; }
 
@@ -197,6 +200,7 @@
   </div>
   <div class="progress"><div id="progress"></div><div class="meter"><i id="meterFill"></i></div></div>
   <button id="kbBtn" class="chip ghost" title="Scanner keyboard fix for non-US keyboards">⌨ Scanner fix: on</button>
+  <div class="away-chip">⏸ Click the page to scan</div>
   <div id="sync" class="sync ok">&#9679; Connected</div>
   <div id="who" class="who"></div>
 </header>
@@ -292,7 +296,7 @@
     <label class="kbfix"><input type="checkbox" id="kbFix" checked>
       <span><b>Scanner keyboard fix</b> (recommended). Keep this on, especially on laptops with a Spanish or other
         non-US keyboard. Without it, the scanner can type <code>AS'0001</code> instead of <code>AS-0001</code>.</span></label>
-    <p class="sub">The page is silent (exam room): watch the coloured banner after each scan. Keep this window in front while scanning.
+    <p class="sub">The page is silent (exam room): watch the coloured banner after each scan. Keep this window in front while scanning; scans go to whichever window is active.
       Switch between Check-in and Check-out in the top bar.</p>
   </div>
 </div>
@@ -683,9 +687,12 @@
       if (!a || a === document.body) focusScan();
     }, 150);
   });
+  // No pop-up when the window loses focus: just grey out the scan box and show a small hint,
+  // because scans go to whichever window is active.
   function checkFocus() {
-    var paused = S.started && !document.hasFocus() && $('startOverlay').hidden && $('fatalOverlay').hidden;
-    $('pauseOverlay').hidden = !paused;
+    var away = S.started && !document.hasFocus() && $('startOverlay').hidden && $('fatalOverlay').hidden;
+    $('pauseOverlay').hidden = true;
+    document.body.classList.toggle('unfocused', away);
   }
   window.addEventListener('blur', function () { setTimeout(checkFocus, 50); });
   window.addEventListener('focus', function () { checkFocus(); focusScan(); });

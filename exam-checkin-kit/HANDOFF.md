@@ -125,3 +125,5 @@ The beep is a setting stored inside each scanner. Change it by scanning programm
 - To undo either one: scan **"Beep After Good Decode"**, or **"Set Defaults"**.
 
 Do this once per scanner. The setting survives unplugging. The green light still confirms each good scan.
+
+**Dec 2026: no "Scanning paused" pop-up.** When the window is not active, the page shows a small "⏸ Click the page to scan" hint and greys out the scan box. Nothing blocks the screen.
