@@ -115,3 +115,13 @@ Tested in Chromium against the real Code.gs (Google services mocked). All 12 cas
 - **Speed.** New file `Speed.gs` (`apiRoster`). The page downloads the roster once and refreshes it about every 45 s, so ID lookups and name searches no longer wait for Google: about 0.1 s instead of 2–10 s. Saving is still done and checked on the server. Without `Speed.gs` the page works as before.
 - `Code.gs` is unchanged.
 - Tested: 18 browser cases against the real Code.gs + Speed.gs (Google mocked), including a simulated Spanish keyboard, plus the fallback without Speed.gs.
+
+**Dec 2026: silent page.** `CheckIn.html` no longer plays sounds (`SOUND = false`). Set it to `true` to bring the beeps back. Feedback is visual only: coloured banner, shake on errors, confetti on success.
+
+### Silencing the Zebra DS2208 scanners
+The beep is a setting stored inside each scanner. Change it by scanning programming barcodes from Zebra's **DS2208 Product Reference Guide**, in the *User Preferences* chapter. Get the guide from zebra.com: DS2208 → Support → Manuals.
+- **"Do Not Beep After Good Decode"** turns off the beep on every scan.
+- Optional: **"Suppress Power-up Beeps"** turns off the beep when you plug it in.
+- To undo either one: scan **"Beep After Good Decode"**, or **"Set Defaults"**.
+
+Do this once per scanner. The setting survives unplugging. The green light still confirms each good scan.

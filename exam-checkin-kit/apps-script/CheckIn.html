@@ -292,7 +292,7 @@
     <label class="kbfix"><input type="checkbox" id="kbFix" checked>
       <span><b>Scanner keyboard fix</b> (recommended). Keep this on, especially on laptops with a Spanish or other
         non-US keyboard. Without it, the scanner can type <code>AS'0001</code> instead of <code>AS-0001</code>.</span></label>
-    <p class="sub">Choosing a station also turns on the sounds. Keep this window in front while scanning.
+    <p class="sub">The page is silent (exam room): watch the coloured banner after each scan. Keep this window in front while scanning.
       Switch between Check-in and Check-out in the top bar.</p>
   </div>
 </div>
@@ -375,13 +375,17 @@
   }
 
   // ------------------------------------------------------------ sounds
+  // Off: the page is used in exam rooms. Set to true to bring back the beeps.
+  var SOUND = false;
   function initAudio() {
+    if (!SOUND) return;
     try {
       if (!S.audio) S.audio = new (window.AudioContext || window.webkitAudioContext)();
       if (S.audio.state === 'suspended') S.audio.resume();
     } catch (e) { S.audio = null; }
   }
   function beep(kind) {
+    if (!SOUND) return;
     var a = S.audio;
     if (!a) return;
     var spec = {
