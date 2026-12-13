@@ -4,131 +4,199 @@
 <base target="_top">
 <meta charset="utf-8">
 <title>Exam check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
 <style>
   :root {
-    --bg: #f4f5f7; --card: #fff; --ink: #1b1f24; --muted: #5b6470; --line: #d8dce2;
-    --ok: #146c2e; --ok-bg: #e3f3e7; --warn: #8a4f00; --warn-bg: #fff1d6;
-    --err: #b3261e; --err-bg: #fde7e5; --info: #1a56b0; --info-bg: #e7effd;
-    --out: #4b2c84; --out-bg: #f3effb;
+    --bg1: #f5f0ff; --bg2: #e9fbfb; --card: #fff; --ink: #1d1636; --muted: #6b6585; --line: #e6e1f3;
+    --brand1: #7d2ae8; --brand2: #00c4cc; --out1: #ff5c8a; --out2: #ff9a3c;
+    --ok: #0f7b48; --ok-bg: #e2f8ec; --warn: #9a5800; --warn-bg: #fff2d9;
+    --err: #c0283b; --err-bg: #ffe6ea; --info: #5b2bd6; --info-bg: #efe8ff;
+    --out: #d63a73; --out-bg: #fff0f5;
+    --radius: 20px; --shadow: 0 10px 30px rgba(61, 34, 130, .10), 0 2px 6px rgba(61, 34, 130, .06);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { margin: 0; color: var(--ink); min-height: 100vh;
+         background: radial-gradient(1200px 600px at 0% 0%, #efe4ff 0%, transparent 60%),
+                     radial-gradient(1000px 600px at 100% 100%, #dcfaf8 0%, transparent 60%),
+                     linear-gradient(135deg, var(--bg1), var(--bg2));
+         font: 16px/1.45 "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body.out { background: radial-gradient(1200px 600px at 0% 0%, #ffe3ee 0%, transparent 60%),
+                         radial-gradient(1000px 600px at 100% 100%, #fff0db 0%, transparent 60%),
+                         linear-gradient(135deg, #fff5f8, #fff8ee); }
   button { font: inherit; }
   [hidden] { display: none !important; }
   body.out .in-only, body:not(.out) .out-only { display: none !important; }
-  .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 20px;
-         background: #1b1f24; color: #fff; }
-  body.out .top { background: var(--out); }
-  .title { font-weight: 700; font-size: 19px; }
-  .chip { background: #fff; color: var(--ink); border: 0; border-radius: 999px; padding: 4px 14px;
-          font-weight: 700; cursor: pointer; }
-  .modes { display: inline-flex; background: rgba(255, 255, 255, .16); border-radius: 999px; padding: 3px; }
-  .modes button { border: 0; background: transparent; color: #dfe3e8; padding: 4px 14px; border-radius: 999px;
-                  font-weight: 700; cursor: pointer; }
-  .modes button.on { background: #fff; color: var(--ink); }
-  .progress { font-size: 17px; }
-  .progress b { font-size: 21px; }
-  .sync { margin-left: auto; font-weight: 600; padding: 3px 10px; border-radius: 6px; }
-  .sync.ok { color: #8fe3a5; } .sync.off { background: #ffcc66; color: #3a2600; }
-  .who { color: #c3c9d1; font-size: 13px; }
-  main { max-width: 1180px; margin: 0 auto; padding: 16px 20px 40px; }
 
-  .banner { border-radius: 12px; padding: 18px 22px; margin-bottom: 14px; border: 3px solid transparent;
-            min-height: 112px; }
-  .banner.idle { background: var(--card); border-color: var(--line); }
-  body.out .banner.idle { background: var(--out-bg); border-color: #c4b3e6; }
+  /* ---------- top bar ---------- */
+  .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 22px; color: #fff;
+         background: linear-gradient(100deg, var(--brand1), #5f5bf0 55%, var(--brand2));
+         box-shadow: 0 6px 24px rgba(91, 43, 214, .25); position: sticky; top: 0; z-index: 5; }
+  body.out .top { background: linear-gradient(100deg, var(--out1), #ff7a6b 55%, var(--out2)); box-shadow: 0 6px 24px rgba(255, 92, 138, .3); }
+  .title { font-weight: 800; font-size: 20px; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+  .title .logo { width: 34px; height: 34px; border-radius: 11px; background: rgba(255,255,255,.22); display: grid; place-items: center; font-size: 19px; }
+  .chip { background: rgba(255,255,255,.95); color: var(--ink); border: 0; border-radius: 999px; padding: 6px 14px;
+          font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08); transition: transform .15s; }
+  .chip:hover { transform: translateY(-1px); }
+  .chip.ghost { background: rgba(255,255,255,.18); color: #fff; box-shadow: none; font-weight: 600; font-size: 14px; }
+  .modes { display: inline-flex; background: rgba(255,255,255,.2); border-radius: 999px; padding: 4px; }
+  .modes button { border: 0; background: transparent; color: #fff; padding: 6px 16px; border-radius: 999px;
+                  font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .modes button.on { background: #fff; color: var(--brand1); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+  body.out .modes button.on { color: var(--out1); }
+  .progress { font-size: 15px; display: flex; flex-direction: column; gap: 4px; min-width: 210px; }
+  .progress b { font-size: 20px; }
+  .meter { height: 7px; border-radius: 99px; background: rgba(255,255,255,.3); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; border-radius: 99px; background: #fff; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  .sync { margin-left: auto; font-weight: 600; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+  .sync.ok { background: rgba(255,255,255,.18); color: #fff; }
+  .sync.off { background: #ffd66b; color: #3a2600; }
+  .who { color: rgba(255,255,255,.85); font-size: 13px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 22px 48px; }
+
+  /* ---------- banner ---------- */
+  .banner { border-radius: 26px; padding: 22px 26px 22px 96px; margin-bottom: 18px; min-height: 118px; position: relative;
+            background: var(--card); box-shadow: var(--shadow); border: 2px solid transparent; overflow: hidden; }
+  .banner::before { position: absolute; left: 22px; top: 22px; width: 56px; height: 56px; border-radius: 18px;
+                    display: grid; place-items: center; font-size: 30px; content: "👋"; background: var(--info-bg); }
+  .banner.idle::before { content: "📇"; background: linear-gradient(135deg, #efe4ff, #dcfaf8); }
+  body.out .banner.idle::before { content: "📥"; background: linear-gradient(135deg, #ffe3ee, #fff0db); }
+  .banner.info::before { content: "👉"; background: var(--info-bg); }
+  .banner.ok::before { content: "🎉"; background: #c9f2db; }
+  .banner.warn::before { content: "🤔"; background: #ffe3a8; }
+  .banner.err::before { content: "🙈"; background: #ffd0d8; }
+  .banner.idle { border-color: var(--line); }
+  .banner.info { background: linear-gradient(120deg, #f4efff, #fff); border-color: #d9cbff; }
+  .banner.ok   { background: linear-gradient(120deg, #dcf7e8, #f6fffa); border-color: #8fdcb2; }
+  .banner.warn { background: linear-gradient(120deg, #fff0cf, #fffaf0); border-color: #f5c35c; }
+  .banner.err  { background: linear-gradient(120deg, #ffe1e7, #fff7f8); border-color: #ff9aac; }
+  .banner.pop { animation: pop .38s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes pop { 0% { transform: scale(.97); } 60% { transform: scale(1.012); } 100% { transform: scale(1); } }
+  .banner.err.pop { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .b-title { font-size: 30px; font-weight: 800; line-height: 1.2; letter-spacing: -.015em; }
   body.out .banner.idle .b-title { color: var(--out); }
-  .banner.info { background: var(--info-bg); border-color: #b9cdf5; }
-  .banner.ok   { background: var(--ok-bg);   border-color: #7cc592; }
-  .banner.warn { background: var(--warn-bg); border-color: #f0b449; }
-  .banner.err  { background: var(--err-bg);  border-color: #ee8a82; }
-  .b-title { font-size: 30px; font-weight: 750; line-height: 1.2; }
+  .banner.idle .b-title { color: var(--info); }
   .banner.ok .b-title { color: var(--ok); } .banner.warn .b-title { color: var(--warn); }
   .banner.err .b-title { color: var(--err); } .banner.info .b-title { color: var(--info); }
-  .b-detail { font-size: 18px; margin-top: 6px; }
-  .b-actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .b-detail { font-size: 18px; margin-top: 6px; color: #3d3557; }
+  .b-actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
   .b-actions:empty { display: none; }
-  .b-form { margin-top: 12px; display: flex; gap: 10px; }
-  .b-form input { flex: 1; font-size: 20px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 8px; }
+  .b-form { margin-top: 14px; display: flex; gap: 10px; }
+  .b-form input { flex: 1; font-size: 20px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 14px; font-family: inherit; }
 
-  .btn { background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 8px 16px;
-         cursor: pointer; font-weight: 600; color: var(--ink); }
-  .btn:hover { border-color: #9aa3ae; }
-  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  /* ---------- buttons ---------- */
+  .btn { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 9px 18px; cursor: pointer;
+         font-weight: 600; color: var(--ink); transition: transform .12s, box-shadow .12s, border-color .12s; }
+  .btn:hover { border-color: #c9bff0; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(61,34,130,.10); }
+  .btn:active { transform: translateY(0); }
+  .btn.primary { background: linear-gradient(100deg, var(--brand1), #5f5bf0); color: #fff; border-color: transparent; }
+  body.out .btn.primary { background: linear-gradient(100deg, var(--out1), #ff7a6b); }
   .btn.danger { background: var(--err); color: #fff; border-color: var(--err); }
-  .btn.big { font-size: 20px; padding: 12px 22px; }
-  .btn.small { padding: 3px 10px; font-size: 14px; }
+  .btn.big { font-size: 19px; padding: 13px 24px; border-radius: 16px; }
+  .btn.small { padding: 4px 11px; font-size: 13px; border-radius: 10px; }
   .link { background: none; border: 0; color: var(--info); cursor: pointer; text-decoration: underline; }
 
-  .cards { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
-  .card { background: var(--card); border: 3px solid var(--line); border-radius: 12px; padding: 14px 18px; min-height: 124px; }
-  .card.ok { border-color: #7cc592; } .card.warn { border-color: #f0b449; } .card.err { border-color: #ee8a82; }
-  .card-label { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .stu-main { font-size: 34px; font-weight: 750; margin-top: 4px; overflow-wrap: anywhere; }
-  .sheet-main { font-size: 40px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .placeholder { color: #a3aab4; font-weight: 600; }
+  /* ---------- step cards ---------- */
+  .cards { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+  .card { background: var(--card); border: 2px solid transparent; border-radius: var(--radius); padding: 18px 22px;
+          min-height: 132px; box-shadow: var(--shadow); position: relative; transition: border-color .2s, transform .2s; }
+  .card.ok { border-color: #8fdcb2; } .card.warn { border-color: #f5c35c; } .card.err { border-color: #ff9aac; }
+  .card.ok::after { content: "✓"; position: absolute; right: 18px; top: 16px; width: 30px; height: 30px; border-radius: 50%;
+                    background: #1fb36b; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .card-label { font-size: 13px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
+                display: flex; align-items: center; gap: 8px; }
+  .step { width: 26px; height: 26px; border-radius: 9px; display: inline-grid; place-items: center; color: #fff; font-size: 14px;
+          background: linear-gradient(135deg, var(--brand1), var(--brand2)); letter-spacing: 0; }
+  body.out .step { background: linear-gradient(135deg, var(--out1), var(--out2)); }
+  .stu-main { font-size: 34px; font-weight: 800; margin-top: 6px; overflow-wrap: anywhere; letter-spacing: -.015em; }
+  .sheet-main { font-size: 40px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .placeholder { color: #b9b2d0; font-weight: 600; }
   .sub { color: var(--muted); font-size: 15px; }
 
-  .entry { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-  #scan { flex: 1; min-width: 320px; font-size: 22px; padding: 10px 14px; border: 3px solid var(--info);
-          border-radius: 10px; outline: none; }
-  body.out #scan { border-color: #7a52c7; }
-  .hint { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  /* ---------- scan box ---------- */
+  .entry { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; align-items: stretch; }
+  #scan { flex: 1; min-width: 320px; font-size: 22px; padding: 14px 18px; border: 3px solid #cbb8ff; border-radius: 18px;
+          outline: none; font-family: inherit; background: #fff; box-shadow: var(--shadow); transition: border-color .2s, box-shadow .2s; }
+  #scan:focus { border-color: var(--brand1); box-shadow: 0 0 0 6px rgba(125, 42, 232, .14), var(--shadow); }
+  body.out #scan { border-color: #ffb3c8; }
+  body.out #scan:focus { border-color: var(--out1); box-shadow: 0 0 0 6px rgba(255, 92, 138, .15), var(--shadow); }
+  .hint { color: var(--muted); font-size: 14px; margin-top: 8px; }
 
-  .search { background: var(--card); border: 3px solid var(--info); border-radius: 12px; padding: 14px 18px; margin-top: 14px; }
+  /* ---------- panels ---------- */
+  .search { background: var(--card); border-radius: var(--radius); padding: 16px 20px; margin-top: 18px; box-shadow: var(--shadow);
+            border: 2px solid #d9cbff; animation: slide .25s ease-out; }
+  @keyframes slide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
   .search-row { display: flex; gap: 10px; align-items: center; }
-  #q { flex: 1; font-size: 20px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 8px; }
-  .results { list-style: none; padding: 0; margin: 10px 0 0; }
-  .results li { margin: 6px 0; }
-  .results button { width: 100%; text-align: left; font-size: 18px; padding: 8px 12px; }
-  .results .tag { color: var(--warn); font-weight: 600; font-size: 15px; }
-  #still { border-color: #7a52c7; }
+  #q { flex: 1; font-size: 20px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 14px; font-family: inherit; outline: none; }
+  #q:focus { border-color: var(--brand1); }
+  .results { list-style: none; padding: 0; margin: 12px 0 0; }
+  .results li { margin: 7px 0; }
+  .results button { width: 100%; text-align: left; font-size: 18px; padding: 10px 14px; }
+  .results .tag { color: var(--warn); font-weight: 600; font-size: 14px; background: var(--warn-bg); padding: 2px 9px; border-radius: 99px; margin-left: 6px; }
+  .results .btn.primary .tag { background: rgba(255,255,255,.25); color: #fff; }
+  #still { border-color: #ffb3c8; }
   #stillTitle { flex: 1; font-size: 19px; }
 
-  .attention { background: var(--err-bg); border: 3px solid #ee8a82; border-radius: 12px; padding: 12px 18px; margin-bottom: 14px; }
+  .attention { background: var(--err-bg); border: 2px solid #ff9aac; border-radius: var(--radius); padding: 14px 20px; margin-bottom: 18px; }
   .att-head { display: flex; gap: 10px; align-items: center; }
   .att-head .link { margin-left: auto; }
   .attention ul { margin: 6px 0 0; padding-left: 20px; }
 
-  .recent { margin-top: 22px; }
-  .recent h2 { font-size: 16px; color: var(--muted); margin: 0 0 6px; }
-  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
-  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #eceef1; font-size: 15px; }
-  th { background: #eceef1; font-size: 13px; color: var(--muted); }
-  tr.undone td { color: #9aa1aa; text-decoration: line-through; }
+  /* ---------- recent table ---------- */
+  .recent { margin-top: 26px; }
+  .recent h2 { font-size: 16px; color: var(--muted); margin: 0 0 8px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #f0edf7; font-size: 15px; }
+  th { background: #f6f3fd; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  tr.undone td { color: #a9a3bd; text-decoration: line-through; }
+  #recentBody tr { animation: slide .3s ease-out; }
   #recentBody td { white-space: nowrap; }
   #recentBody td:nth-child(3), #recentBody td:nth-child(7) { white-space: normal; }
   #recentBody td:nth-child(7) { max-width: 340px; }
-  .pill { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
   .pill.saved { background: var(--ok-bg); color: var(--ok); }
   .pill.pending { background: var(--warn-bg); color: var(--warn); }
   .pill.attention { background: var(--err-bg); color: var(--err); }
-  .pill.undone, .pill.replaced { background: #eceef1; color: var(--muted); }
-  .kind { font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 4px; letter-spacing: .04em; }
+  .pill.undone, .pill.replaced { background: #f0edf7; color: var(--muted); }
+  .kind { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 7px; letter-spacing: .05em; }
   .kind.in { background: var(--info-bg); color: var(--info); }
-  .kind.out { background: #ece4fa; color: var(--out); }
-  .table-wrap { overflow-x: auto; border-radius: 10px; }
+  .kind.out { background: var(--out-bg); color: var(--out); }
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
 
-  .overlay { position: fixed; inset: 0; background: rgba(20, 24, 30, .78); display: flex;
+  /* ---------- overlays ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(29, 22, 54, .55); backdrop-filter: blur(6px); display: flex;
              align-items: center; justify-content: center; z-index: 10; }
-  .overlay.pause { background: rgba(179, 38, 30, .88); cursor: pointer; }
-  .panel { background: var(--card); border-radius: 16px; padding: 28px 34px; max-width: 620px; width: calc(100% - 32px); }
+  .overlay.pause { background: rgba(192, 40, 59, .82); cursor: pointer; }
+  .panel { background: var(--card); border-radius: 28px; padding: 32px 38px; max-width: 640px; width: calc(100% - 32px);
+           box-shadow: 0 30px 80px rgba(0,0,0,.25); animation: pop .4s cubic-bezier(.2,1.4,.4,1); }
   .overlay.pause .panel { text-align: center; }
-  .panel h1 { margin: 0 0 8px; font-size: 28px; }
-  .stations { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
-  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } #scan { flex-basis: 100%; min-width: 0; } }
+  .panel h1 { margin: 0 0 8px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+  .panel .hello { font-size: 44px; }
+  .stations { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 12px 0; }
+  .stations .btn.big { padding: 18px; font-size: 20px; }
+  .kbfix { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #f6f3fd; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .kbfix input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--brand1); }
+
+  /* confetti */
+  .confetti { position: fixed; top: -12px; width: 10px; height: 14px; border-radius: 3px; z-index: 20; pointer-events: none;
+              animation: fall 1.4s cubic-bezier(.3,.6,.6,1) forwards; }
+  @keyframes fall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: .9; } }
+  @media (prefers-reduced-motion: reduce) { .banner.pop, .panel, .search, #recentBody tr { animation: none; } .confetti { display: none; } }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } #scan { flex-basis: 100%; min-width: 0; } .banner { padding-left: 22px; padding-top: 92px; } }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="title"><span id="exam">Exam</span> <span class="in-only">check-in</span><span class="out-only">check-out</span></div>
+  <div class="title"><span class="logo"><span class="in-only">📝</span><span class="out-only">📥</span></span>
+    <span><span id="exam">Exam</span> <span class="in-only">check-in</span><span class="out-only">check-out</span></span></div>
   <button id="stationBtn" class="chip" title="Change station">Station ?</button>
   <div class="modes" role="group" aria-label="Mode">
     <button id="modeIn" class="on">Check-in</button>
     <button id="modeOut">Check-out</button>
   </div>
-  <div id="progress" class="progress"></div>
+  <div class="progress"><div id="progress"></div><div class="meter"><i id="meterFill"></i></div></div>
+  <button id="kbBtn" class="chip ghost" title="Scanner keyboard fix for non-US keyboards">⌨ Scanner fix: on</button>
   <div id="sync" class="sync ok">&#9679; Connected</div>
   <div id="who" class="who"></div>
 </header>
@@ -153,12 +221,12 @@
 
   <div class="cards">
     <div id="stuCard" class="card">
-      <div class="card-label"><span class="in-only">1 &middot; Student</span><span class="out-only">Student</span></div>
+      <div class="card-label"><span class="step">1</span><span class="in-only">Student</span><span class="out-only">Student (optional)</span></div>
       <div id="stuMain" class="stu-main placeholder">Scan ID card</div>
       <div id="stuSub" class="sub"></div>
     </div>
     <div id="sheetCard" class="card">
-      <div class="card-label"><span class="in-only">2 &middot; Answer sheet</span><span class="out-only">Answer sheet turned in</span></div>
+      <div class="card-label"><span class="step">2</span><span class="in-only">Answer sheet</span><span class="out-only">Answer sheet turned in</span></div>
       <div id="sheetMain" class="sheet-main placeholder">Scan QR code</div>
       <div id="sheetSub" class="sub"></div>
     </div>
@@ -167,9 +235,9 @@
   <div class="entry">
     <input id="scan" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
            placeholder="Scan here, or type an SID or sheet number and press Enter">
-    <button id="findBtn" class="btn">Find by name</button>
-    <button id="stillBtn" class="btn out-only">Who's still in?</button>
-    <button id="cancelBtn" class="btn">Cancel (Esc)</button>
+    <button id="findBtn" class="btn">🔍 Find by name</button>
+    <button id="stillBtn" class="btn out-only">🙋 Who's still in?</button>
+    <button id="cancelBtn" class="btn">✕ Cancel (Esc)</button>
   </div>
   <div class="hint in-only">No ID card? Type the student's SID or part of their name and press Enter
     (or use <b>Find by name</b>), and check identity another way (for example a driver's license).</div>
@@ -211,7 +279,8 @@
 
 <div id="startOverlay" class="overlay">
   <div class="panel">
-    <h1>Exam check-in</h1>
+    <div class="hello">👋</div>
+    <h1>Ready to check students in?</h1>
     <p id="startMsg" class="sub">Connecting&hellip;</p>
     <p><b>Which station is this?</b></p>
     <div class="stations" id="stations">
@@ -220,6 +289,9 @@
       <button class="btn big" data-st="Station 3">Station 3</button>
       <button class="btn big" data-st="Station 4">Station 4</button>
     </div>
+    <label class="kbfix"><input type="checkbox" id="kbFix" checked>
+      <span><b>Scanner keyboard fix</b> (recommended). Keep this on, especially on laptops with a Spanish or other
+        non-US keyboard. Without it, the scanner can type <code>AS'0001</code> instead of <code>AS-0001</code>.</span></label>
     <p class="sub">Choosing a station also turns on the sounds. Keep this window in front while scanning.
       Switch between Check-in and Check-out in the top bar.</p>
   </div>
@@ -263,8 +335,11 @@
     sheet: null,     // {key, label, raw}
     busy: false, backlog: [], recent: [], queue: [], attention: [],
     flushing: false, online: true, lastPing: 0,
-    keyTimes: [], autoTimer: null, audio: null, seq: 0, formMode: false
+    keyTimes: [], autoTimer: null, audio: null, seq: 0, formMode: false,
+    codes: [], codesPrefix: '', kbFix: true,
+    roster: null, rosterTimer: null   // local copy of the roster for instant lookups (needs Speed.gs)
   };
+  var KBKEY = 'examCheckinKbFix';
 
   // ------------------------------------------------------------ server
   function call(fn, arg, ms) {
@@ -333,6 +408,9 @@
     S.offlineBanner = false;
     var b = $('banner');
     b.className = 'banner ' + kind;
+    void b.offsetWidth;            // restart the entrance animation
+    b.className = 'banner ' + kind + ' pop';
+    if (kind === 'ok' && /^✔/.test(title)) confetti();
     $('bTitle').textContent = title;
     $('bDetail').textContent = detail || '';
     var box = $('bActions');
@@ -347,6 +425,21 @@
     S.formMode = !!form;
     $('bForm').hidden = !form;
     if (form) { $('walkName').value = ''; setTimeout(function () { $('walkName').focus(); }, 0); }
+  }
+
+  function confetti() {
+    var colors = S.mode === 'out' ? ['#ff5c8a', '#ff9a3c', '#ffd166', '#ffffff'] : ['#7d2ae8', '#00c4cc', '#ffd166', '#ff5c8a'];
+    for (var i = 0; i < 28; i++) {
+      var c = document.createElement('i');
+      c.className = 'confetti';
+      c.style.left = (Math.random() * 100) + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+      c.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      c.style.animationDelay = (Math.random() * 0.25) + 's';
+      document.body.appendChild(c);
+      setTimeout(function (el) { return function () { el.remove(); }; }(c), 1900);
+    }
   }
 
   function idle(detail) {
@@ -399,6 +492,10 @@
       el.textContent = text;
       p.appendChild(el);
     }
+    var pct = S.mode === 'out'
+      ? (st.checkedIn ? (st.checkedOut || 0) / ((st.checkedIn || 0) + (st.notOnRoster || 0)) : 0)
+      : (st.total ? st.checkedIn / st.total : 0);
+    $('meterFill').style.width = Math.max(0, Math.min(100, Math.round(pct * 100))) + '%';
     if (S.mode === 'out') {
       add('Checked out: '); add(String(st.checkedOut || 0), true);
       add(' · still in the room: '); add(String(st.stillIn || 0), true);
@@ -491,9 +588,35 @@
     var t = S.keyTimes;
     return t.length >= 4 && (t[t.length - 1] - t[0]) / (t.length - 1) < 40;
   }
-  function noteKey() {
+  // Barcode scanners "type" as if the computer had a US keyboard. On a Spanish (or other) keyboard
+  // layout the same keys produce different characters, e.g. AS-0001 arrives as AS'0001. For fast
+  // scanner bursts we rebuild the text from the physical keys (event.code) using the US layout.
+  var US = { Minus: '-_', Equal: '=+', BracketLeft: '[{', BracketRight: ']}', Backslash: '\\|', Semicolon: ';:',
+             Quote: "'\"", Backquote: '`~', Comma: ',<', Period: '.>', Slash: '/?', Space: '  ', IntlBackslash: '`~',
+             NumpadSubtract: '--', NumpadAdd: '++', NumpadDecimal: '..', NumpadDivide: '//', NumpadMultiply: '**' };
+  var SHIFTED_DIGITS = ')!@#$%^&*(';
+  function usChar(code, shift) {
+    var m;
+    if ((m = /^Key([A-Z])$/.exec(code))) return shift ? m[1] : m[1].toLowerCase();
+    if ((m = /^Digit(\d)$/.exec(code))) return shift ? SHIFTED_DIGITS[+m[1]] : m[1];
+    if ((m = /^Numpad(\d)$/.exec(code))) return m[1];
+    return US[code] ? US[code][shift ? 1 : 0] : null;
+  }
+  function rebuiltFromKeys() {
+    if (!S.kbFix || !S.codes.length) return null;
+    var out = '';
+    for (var i = 0; i < S.codes.length; i++) {
+      var ch = usChar(S.codes[i].code, S.codes[i].shift);
+      if (ch === null) return null;   // unknown key: keep what was typed
+      out += ch;
+    }
+    return S.codesPrefix + out;
+  }
+  function noteKey(e) {
     var now = performance.now(), t = S.keyTimes;
     if (t.length && now - t[t.length - 1] > 800) S.keyTimes = t = [];
+    if (!t.length) { S.codes = []; S.codesPrefix = input.value; }
+    if (e) S.codes.push({ code: e.code || '', shift: !!e.shiftKey });
     t.push(now);
     clearTimeout(S.autoTimer);
     if (burst()) {   // scanner without an Enter suffix: submit once the burst stops
@@ -504,8 +627,13 @@
     clearTimeout(S.autoTimer);
     var v = input.value.trim();
     var scanned = burst();
+    if (scanned) {
+      var fixed = rebuiltFromKeys();
+      if (fixed !== null && fixed.trim()) v = fixed.trim();
+    }
     input.value = '';
     S.keyTimes = [];
+    S.codes = [];
     if (!v || !S.started) return;
     if (!S.ready) { banner('err', 'Not connected yet', 'Wait for the page to finish connecting, then scan again.'); beep('err'); return; }
     if (S.busy) { S.backlog.push({ v: v, scanned: scanned }); return; }
@@ -521,7 +649,7 @@
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); submit(); return; }
     if (e.key === 'Escape') { e.preventDefault(); cancelAll(); return; }
-    if (e.key && e.key.length === 1 && !e.metaKey && !e.ctrlKey) noteKey();
+    if (e.key && (e.key.length === 1 || e.key === 'Dead') && !e.metaKey && !e.ctrlKey) noteKey(e);
   });
 
   // Keys typed while focus is on a button or the page itself still go to the scan box.
@@ -533,8 +661,8 @@
       if (S.formMode) { cancelAll(); e.preventDefault(); return; }
     }
     if (isField(t) || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key && e.key.length === 1) {
-      e.preventDefault(); input.focus(); input.value += e.key; noteKey();
+    if (e.key && (e.key.length === 1 || e.key === 'Dead')) {
+      e.preventDefault(); input.focus(); if (e.key.length === 1) input.value += e.key; noteKey(e);
     } else if ((e.key === 'Enter' || e.key === 'Tab') && input.value) {
       e.preventDefault(); input.focus(); submit();
     } else if (e.key === 'Escape') {
@@ -563,7 +691,7 @@
   function parseSheet(v) {
     var s = v.trim().toUpperCase().replace(/\s+/g, '');
     var pfx = (S.cfg.prefix || 'AS').toUpperCase().replace(/[^0-9A-Z]/g, '');
-    var m = s.match(new RegExp('^' + pfx + '[-_]?0*(\\d{1,7})$'));
+    var m = s.match(new RegExp('^' + pfx + '[^0-9A-Z]?0*(\\d{1,7})$'));
     if (m) return sheetObj(String(Number(m[1])), v);
     if (/^\d{1,5}$/.test(s)) return sheetObj(String(Number(s)), v);
     return null;
@@ -608,7 +736,23 @@
         (dup.status === 'replaced' ? 'It was replaced for ' + dup.name + ' and must not be reused. '
           : 'It went to ' + dup.name + ' at ' + dup.time + '. ') +
         'Set this sheet aside and scan a different one.' +
-        (S.student && S.student.state === 'ok' ? ' ' + S.student.name + ' still needs a sheet.' : ''));
+        (S.student && S.student.state === 'ok' ? ' ' + S.student.name + ' still needs a sheet.' : ''),
+        dup.status === 'replaced' ? null : [
+          { label: '📥 It’s being turned in: check it out', primary: true, fn: function () { checkOutNow(null, sh); } },
+          { label: 'Cancel', fn: cancelAll }]);
+      return;
+    }
+    var holder = sheetHolder(sh);
+    if (holder && !(S.student && S.student.key === holder.key)) {
+      // This sheet already belongs to someone: most likely it is being turned in.
+      beep('warn');
+      banner('warn', sh.label + ' belongs to ' + holder.name,
+        'Checked in' + (holder.existing.time ? ' at ' + holder.existing.time : '') +
+        '. If they are turning it in, check it out. Otherwise set it aside and use a different sheet.', [
+          { label: '📥 Check out ' + holder.name, primary: true, fn: function () {
+              checkOutNow({ key: holder.key, id: holder.id, name: holder.name, raw: holder.id, method: '' }, sh);
+            } },
+          { label: 'Cancel', fn: cancelAll }]);
       return;
     }
     if (S.student && (S.student.state === 'warn' || S.student.state === 'error')) {
@@ -629,7 +773,7 @@
     banner('info', 'Looking up ' + raw + '…', '');
     S.busy = true;
     var mine = S.student;
-    call('apiLookup', raw, 10000).then(function (r) {
+    lookup(raw).then(function (r) {
       S.busy = false;
       if (S.student !== mine) return drain();   // cancelled meanwhile
       setOnline(true);
@@ -680,7 +824,10 @@
       banner('warn', st.name + ' is already checked in',
         'Has ' + ex.sheet + (ex.time ? ' since ' + ex.time : '') + ' (' + ex.station + '). ' +
         'Only give a new sheet if the student is replacing a damaged one — and take the old one back.', [
-          { label: 'Cancel', primary: true, fn: cancelAll },
+          { label: '📥 Turning it in: check out ' + ex.sheet, primary: true, fn: function () {
+              checkOutNow(st, parseSheet(ex.sheet) || { key: ex.sheet.toUpperCase(), label: ex.sheet, raw: ex.sheet });
+            } },
+          { label: 'Cancel', fn: cancelAll },
           { label: 'Give a replacement sheet', fn: function () {
               st.state = 'ok'; st.replace = true;
               if (S.sheet) doCheckIn(); else { beep('tick'); idle(); }
@@ -725,7 +872,7 @@
   function doCheckIn() {
     var st = S.student, sh = S.sheet;
     var req = { studentKey: st.key || '', studentRaw: st.raw || st.id || '', walkIn: !!st.walkIn,
-                walkInName: st.walkInName || '', replace: !!st.replace, sheetRaw: sh.raw,
+                walkInName: st.walkInName || '', replace: !!st.replace, sheetRaw: sh.label,
                 station: S.station, method: st.method, queued: false };
     var disp = { kind: 'in', time: time(), name: st.name, id: st.id || st.raw, sheetLabel: sh.label, sheetKey: sh.key,
                  studentKey: st.key || '', method: st.method };
@@ -751,6 +898,7 @@
         S.recent.unshift(rec);
         renderRecent();
         setStats(r.stats);
+        rosterPatch(rec.studentKey, { sheet: disp.sheetLabel, time: disp.time, station: S.station, out: '' });
         S.student = null; S.sheet = null;
         beep('ok');
         banner('ok', '✔ ' + rec.name + ' → ' + disp.sheetLabel,
@@ -763,7 +911,11 @@
       } else if (r.error === 'SHEET_USED' || r.error === 'BAD_SHEET') {
         S.sheet = null;
         beep('err');
-        banner('err', sh.label + ' can’t be used', (r.message || '') + (S.student ? ' ' + S.student.name + ' still needs a sheet.' : ''));
+        var turnIn = r.error === 'SHEET_USED' && !/taken back/.test(r.message || '');
+        banner('err', sh.label + ' can’t be used', (r.message || '') + (S.student ? ' ' + S.student.name + ' still needs a sheet.' : '') +
+          (turnIn ? ' If the student is turning it in, check it out instead.' : ''),
+          turnIn ? [{ label: '📥 It’s being turned in: check it out', fn: function () { checkOutNow(null, sh); } },
+                    { label: 'Cancel', fn: cancelAll }] : null);
         renderCards();
       } else if (r.error === 'ALREADY_CHECKED_IN') {
         S.sheet = null;
@@ -813,7 +965,7 @@
     banner('info', 'Looking up ' + raw + '…', '');
     S.busy = true;
     var mine = S.student;
-    call('apiLookup', raw, 10000).then(function (r) {
+    lookup(raw).then(function (r) {
       S.busy = false;
       if (S.student !== mine) return drain();
       setOnline(true);
@@ -896,9 +1048,18 @@
     renderCards();
   }
 
+  // Check out from either mode (e.g. the proctor forgot to switch the page to Check-out).
+  function checkOutNow(st, sh) {
+    if (st) st.state = 'ok';
+    S.student = st || null;
+    S.sheet = sh;
+    doCheckOut();
+    focusScan();
+  }
+
   function doCheckOut() {
     var st = S.student, sh = S.sheet;
-    var req = { sheetRaw: sh.raw, studentKey: st && st.key || '', studentRaw: st && st.raw || '',
+    var req = { sheetRaw: sh.label, studentKey: st && st.key || '', studentRaw: st && st.raw || '',
                 late: !!(st && st.late), station: S.station, queued: false };
     var disp = { kind: 'out', time: time(), name: st && !st.offline && !st.walkIn ? st.name : '', id: st && st.id || '',
                  sheetLabel: sh.label, sheetKey: sh.key, studentKey: st && st.key || '', method: '' };
@@ -921,6 +1082,7 @@
           rec.id = r.student ? r.student.id : disp.id;
           rec.studentKey = r.student && r.student.key ? r.student.key : '';
           rec.note = r.late ? 'was not checked in' : r.walkIn ? 'not on roster' : '';
+          rosterPatch(rec.studentKey, { sheet: sh.label, time: '', station: S.station, out: disp.time });
           S.recent.unshift(rec);
           renderRecent();
           beep('ok');
@@ -995,6 +1157,7 @@
           rec.previousKey = r.previousKey || '';
           rec.note = r.attention || (r.already && out ? 'was already checked out' : r.late ? 'was not checked in' : '');
         }
+        rosterSoon();
         if (r.attention) addAttention(item.disp.sheetLabel + ': ' + r.attention + ' (' + what + item.disp.time + ').');
         setStats(r.stats);
       } else {
@@ -1023,6 +1186,8 @@
 
   function heartbeat() {
     if (!S.ready) return;
+    if (S.roster && Date.now() - S.roster.at > 45000 && !S.rosterTimer) loadRoster();
+    else if (!S.roster && !S.rosterTried) { S.rosterTried = true; loadRoster(); }
     if (S.queue.length) { flush(); return; }
     if (Date.now() - S.lastPing < 20000 && S.online) return;
     call('apiStats', null, 10000).then(function (r) {
@@ -1069,6 +1234,7 @@
     p.then(function (res) {
       if (res.ok) {
         r.status = 'undone';
+        rosterSoon();
         if (res.restored) {
           S.recent.forEach(function (x) {
             if (x.kind === 'in' && x.sheetKey === r.previousKey && x.studentKey === r.studentKey && x.status === 'replaced') x.status = 'saved';
@@ -1086,6 +1252,70 @@
       banner('err', 'Could not undo (no connection)', 'Try again in a moment. ' + errText(e));
       beep('err'); renderRecent();
     });
+  }
+
+  // ------------------------------------------------------------ local roster (instant lookups)
+  // apiRoster lives in Speed.gs. Without it every lookup goes to the server as before.
+  function normId(v) {
+    var s = String(v == null ? '' : v).trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
+    var m = s.match(/^[A-D](\d+)[A-D]$/);
+    if (m) s = m[1];
+    if (/^\d+$/.test(s)) s = s.replace(/^0+(?=\d)/, '');
+    return s === '0' ? '' : s;
+  }
+  function fold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function loadRoster() {
+    clearTimeout(S.rosterTimer);
+    S.rosterTimer = null;
+    return call('apiRoster', null, 30000).then(function (r) {
+      if (!r || !r.ok || !r.students) return;
+      var byKey = {};
+      r.students.forEach(function (s) { s.hay = fold(s.name + ' | ' + s.id); if (!byKey[s.key]) byKey[s.key] = s; });
+      S.roster = { list: r.students, byKey: byKey, at: Date.now() };
+      if (r.stats) setStats(r.stats);
+    }, function () { /* keep the copy we have */ });
+  }
+  function rosterSoon() {
+    clearTimeout(S.rosterTimer);
+    S.rosterTimer = setTimeout(loadRoster, 1500);
+  }
+  function rosterPatch(key, existing) {
+    var s = S.roster && key && S.roster.byKey[key];
+    if (s) {
+      var ex = s.existing || {};
+      s.existing = { sheet: existing.sheet || ex.sheet, time: existing.time || ex.time || '',
+                     station: existing.station || ex.station || '', out: existing.out || '' };
+    }
+    rosterSoon();
+  }
+  function localMatch(raw) {
+    var key = normId(raw);
+    if (!key) return { ok: true, status: 'empty' };
+    var R = S.roster, s = R.byKey[key];
+    if (s) return { ok: true, status: 'found', match: 'exact', student: s, existing: s.existing || null };
+    if (key.length >= 7) {
+      var hits = R.list.filter(function (x) { return x.key.length >= 6 && key.indexOf(x.key) >= 0; });
+      if (hits.length === 1) return { ok: true, status: 'found', match: 'partial', student: hits[0], existing: hits[0].existing || null };
+      if (hits.length > 1) return { ok: true, status: 'ambiguous', candidates: hits.slice(0, 5) };
+    }
+    return null;   // not in our copy: ask the server (the roster may have changed)
+  }
+  function sheetHolder(sh) {   // who has this sheet and hasn't turned it in, per our copy of the roster
+    if (!S.roster) return null;
+    return S.roster.list.filter(function (s) {
+      return s.existing && !s.existing.out && s.existing.sheet === sh.label;
+    })[0] || null;
+  }
+  function lookup(raw) {
+    var r = S.roster && localMatch(raw);
+    return r ? Promise.resolve(r) : call('apiLookup', raw, 15000);
+  }
+  function searchLocal(q) {
+    var tokens = fold(q).split(/[\s,]+/).filter(String);
+    var hits = S.roster.list.filter(function (s) { return tokens.every(function (t) { return s.hay.indexOf(t) >= 0; }); });
+    return { ok: true, total: hits.length, results: hits.slice(0, 12).map(function (s) {
+      return { key: s.key, id: s.id, name: s.name, existing: s.existing || null };
+    }) };
   }
 
   // ------------------------------------------------------------ name search
@@ -1110,7 +1340,7 @@
     var mine = ++searchSeq;
     if (q.length < 2) { $('results').textContent = ''; $('searchMsg').textContent = 'Type at least 2 letters.'; return; }
     $('searchMsg').textContent = 'Searching…';
-    call('apiSearch', q, 10000).then(function (r) {
+    (S.roster ? Promise.resolve(searchLocal(q)) : call('apiSearch', q, 15000)).then(function (r) {
       if (mine !== searchSeq) return;
       var ul = $('results');
       ul.textContent = '';
@@ -1206,6 +1436,13 @@
     focusScan();
   }
 
+  function setKbFix(on) {
+    S.kbFix = !!on;
+    lsSet(KBKEY, S.kbFix ? 'on' : 'off');
+    $('kbBtn').textContent = '⌨ Scanner fix: ' + (S.kbFix ? 'on' : 'off');
+    $('kbFix').checked = S.kbFix;
+  }
+
   function chooseStation(st) {
     S.station = st;
     lsSet(STKEY, st);
@@ -1239,6 +1476,7 @@
       setStats(r.stats);
       setOnline(true);
       flush();
+      loadRoster();
     }, function (e) {
       fatal('Can’t reach Google', 'Check the Wi-Fi, then click Try again. (' + errText(e) + ')');
     });
@@ -1250,6 +1488,14 @@
   $('stationBtn').addEventListener('click', function () {
     S.started = false; input.blur(); $('startOverlay').hidden = false; highlightStation(S.station);
   });
+  $('kbBtn').addEventListener('click', function () {
+    setKbFix(!S.kbFix);
+    banner('info', 'Scanner keyboard fix is ' + (S.kbFix ? 'ON' : 'OFF'),
+      S.kbFix ? 'Scans are read as if from a US keyboard, so AS-0001 works on Spanish and other keyboards.'
+              : 'Scans are read exactly as typed. Turn it back on if answer sheets are read as student IDs.');
+    focusScan();
+  });
+  $('kbFix').addEventListener('change', function () { setKbFix($('kbFix').checked); });
   $('modeIn').addEventListener('click', function () { modeClicked('in'); });
   $('modeOut').addEventListener('click', function () { modeClicked('out'); });
   $('findBtn').addEventListener('click', openSearch);
@@ -1270,6 +1516,7 @@
   $('fatalRetry').addEventListener('click', function () { $('fatalOverlay').hidden = true; connect(); });
   $('attDismiss').addEventListener('click', function () { $('attention').hidden = true; $('attList').textContent = ''; });
 
+  setKbFix(lsGet(KBKEY) !== 'off');
   loadQueue();
   renderRecent();
   setMode(lsGet(MODEKEY) || 'in');

@@ -37,7 +37,8 @@ Plan for about 20 minutes. You need: the roster, and the two code files from thi
 6. Select all of the new file's starter text and delete it. Paste all of `apps-script/CheckIn.html`.
    - Line 1 must be `<!DOCTYPE html>` and the last line `</html>`.
 7. Press **Cmd+S**.
-8. Optional: rename the project at the top left, e.g. *Final check-in*.
+8. Recommended: click **+** next to *Files* → **Script**. Name it **`Speed`** and paste all of `apps-script/Speed.gs`, then save. This makes ID scans and name searches instant.
+9. Optional: rename the project at the top left, e.g. *Final check-in*.
 
 ## 3. Run setup (this creates the columns and tabs)
 1. Go back to the sheet tab and **reload** it.

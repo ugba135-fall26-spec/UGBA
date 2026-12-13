@@ -51,6 +51,7 @@ The midterm values above stay as the archive. Don't reuse the midterm link for t
 | File | What it is |
 |---|---|
 | `apps-script/Code.gs` | Server code: roster lookup, check-in, check-out, undo, log. Settings are at the top |
+| `apps-script/Speed.gs` | Optional, recommended: sends the roster to the page once so ID scans and name searches are instant |
 | `apps-script/CheckIn.html` | The web page proctors use (file name **must** be `CheckIn`) |
 | `apps-script/appsscript.json` | Apps Script manifest. Placeholder; replace it with the live one via `clasp pull` |
 | `README.md` | The professor's full instructions (install, scanners, dry run, troubleshooting) |
@@ -100,3 +101,17 @@ Tested in Chromium against the real Code.gs (Google services mocked). All 12 cas
 - clicking while a search reloads;
 - the scanner ID → QR flow;
 - check-out by name, SID and sheet number.
+
+**Dec 13, 2026: new look, faster scans, Spanish keyboards, easier check-out.**
+- `CheckIn.html` has a new, more colourful design:
+  - gradient header with a progress bar, step cards and big friendly banners;
+  - confetti on success, and pink/orange in check-out mode.
+  - Every element and all the logic from the professor's version are kept.
+- **Spanish and other non-US keyboards.** Scanners type as if the laptop had a US keyboard. On a Spanish layout, `AS-0001` arrives as `AS'0001`, and the page treated it as a student ID. Two fixes:
+  1. The page now rebuilds fast scanner input from the physical keys, using the "⌨ Scanner fix" switch, which is on by default.
+  2. It accepts any separator (`AS-0001`, `AS'0001`, `AS_0001`, `AS 0001`).
+  - It always sends the clean code (`AS-0001`) to the server.
+- **Check-out from check-in mode.** Scanning a sheet or an ID that is already checked in now offers a **"Check out"** button, instead of a dead end.
+- **Speed.** New file `Speed.gs` (`apiRoster`). The page downloads the roster once and refreshes it about every 45 s, so ID lookups and name searches no longer wait for Google: about 0.1 s instead of 2–10 s. Saving is still done and checked on the server. Without `Speed.gs` the page works as before.
+- `Code.gs` is unchanged.
+- Tested: 18 browser cases against the real Code.gs + Speed.gs (Google mocked), including a simulated Spanish keyboard, plus the fallback without Speed.gs.
